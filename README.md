@@ -64,6 +64,12 @@ Zip the CONTENTS of this folder (modDesc.xml at the top of the zip, forward-slas
 - `scripts/NoAICollisions.lua` - traffic pass-through and helper unblocking
 - `icon_NoAICollisions.dds` - shop icon
 
+### Specs and tests
+
+What the mod must do is written down as numbered requirements in `docs/specs/`. The offline tests in `tests/` run the
+real script in Lua 5.1 with the game engine stubbed and name the requirements they check: `python tests/run_tests.py`
+(needs `pip install lupa`). Every build runs them and checks that every requirement is covered.
+
 </details>
 
 ---

@@ -72,37 +72,37 @@ local tests = {}
 
 function tests.official_autodrive_drives_through()
     local helper = blockedHelper(nil)
-    check(run(1500, { helper })[helper] == true, "stops while blocked for less than 2 s")
-    check(run(1500, { helper })[helper] == false, "drives on after 2 s")
-    check(pairCalls(false) > 0, "collision with the parked machine switched off")
+    check(run(1500, { helper })[helper] == true, "OD-003 HELP-001 stops while blocked for less than 2 s")
+    check(run(1500, { helper })[helper] == false, "OD-003 HELP-001 drives on after 2 s")
+    check(pairCalls(false) > 0, "OD-003 collision with the parked machine switched off")
 end
 
 function tests.overdrive_on_drives_through()
     local helper = blockedHelper(true)
     run(1500, { helper })
-    check(run(1500, { helper })[helper] == false, "drives on after 2 s")
-    check(pairCalls(false) > 0, "collision with the parked machine switched off")
-    check(logsMatching("waits like normal AutoDrive") == 0, "nothing logged")
+    check(run(1500, { helper })[helper] == false, "OD-003 drives on after 2 s")
+    check(pairCalls(false) > 0, "OD-003 collision with the parked machine switched off")
+    check(logsMatching("waits like normal AutoDrive") == 0, "OD-005 nothing logged while the setting is on")
 end
 
 function tests.overdrive_off_waits()
     local helper = blockedHelper(false)
     for _ = 1, 10 do
-        check(run(1000, { helper })[helper] == true, "keeps stopping for the obstacle")
+        check(run(1000, { helper })[helper] == true, "OD-001 keeps stopping for the obstacle")
     end
-    check(#world.pairCalls == 0, "no pair collision touched")
-    check(overlapsOf(helper) == 0, "no probes for this helper")
+    check(#world.pairCalls == 0, "OD-001 no pair collision touched")
+    check(overlapsOf(helper) == 0, "OD-001 OD-002 no probes for this helper")
     check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE + CollisionFlag.DEFAULT + CollisionFlag.TREE,
-        "own collision mask untouched")
-    check(logsMatching("Helper: AutoDrive's \"Drive through obstructions\" is off") == 1, "logged once")
+        "OD-001 own collision mask untouched")
+    check(logsMatching("Helper: AutoDrive's \"Drive through obstructions\" is off") == 1, "OD-005 logged once")
 end
 
 function tests.overdrive_off_stuck_waits()
     -- Not seen by the sensors, but standing still while driving (caught on a wall): still waits
     local helper = blockedHelper(false)
     world.detected = false
-    check(run(6000, { helper })[helper] == false, "the sensors' answer is passed on unchanged")
-    check(#world.pairCalls == 0, "no pair collision touched")
+    check(run(6000, { helper })[helper] == false, "OD-001 the sensors' answer is passed on unchanged")
+    check(#world.pairCalls == 0, "OD-001 no pair collision touched")
 end
 
 function tests.overdrive_off_no_contact_pass_through()
@@ -113,8 +113,8 @@ function tests.overdrive_off_no_contact_pass_through()
     world.detected = false
     world.hits.onContactHit = { nodeOf(other) }
     run(3000, { helper })
-    check(#world.pairCalls == 0, "touching vehicle stays solid")
-    check(overlapsOf(helper) == 0, "no contact probes for this helper")
+    check(#world.pairCalls == 0, "OD-002 touching vehicle stays solid")
+    check(overlapsOf(helper) == 0, "OD-002 no contact probes for this helper")
 end
 
 function tests.overdrive_on_contact_pass_through()
@@ -125,7 +125,7 @@ function tests.overdrive_on_contact_pass_through()
     world.detected = false
     world.hits.onContactHit = { nodeOf(other) }
     run(3000, { helper })
-    check(pairCalls(false) > 0, "touching vehicle passed through")
+    check(pairCalls(false) > 0, "OD-003 CONT-002 touching vehicle passed through")
 end
 
 function tests.overdrive_off_no_tree_pass_through()
@@ -137,7 +137,7 @@ function tests.overdrive_off_no_tree_pass_through()
     world.detected = false
     run(3000, { helper })
     check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE + CollisionFlag.DEFAULT + CollisionFlag.TREE,
-        "still collides with trees")
+        "OD-002 still collides with trees")
 end
 
 function tests.overdrive_on_tree_pass_through()
@@ -148,29 +148,29 @@ function tests.overdrive_on_tree_pass_through()
     helper.speed = 10
     world.detected = false
     run(3000, { helper })
-    check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE, "passes through trees")
+    check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE, "OD-003 CONT-011 passes through trees")
 end
 
 function tests.switched_on_again_drives_through()
     local helper = blockedHelper(false)
-    check(run(5000, { helper })[helper] == true, "waits while off")
+    check(run(5000, { helper })[helper] == true, "OD-001 waits while off")
     helper.ad.allowDriveThrough = true
-    check(run(1500, { helper })[helper] == true, "2 s wait starts when it is switched on")
-    check(run(1500, { helper })[helper] == false, "then drives on")
+    check(run(1500, { helper })[helper] == true, "OD-007 2 s wait starts when it is switched on")
+    check(run(1500, { helper })[helper] == false, "OD-007 then drives on")
 end
 
 function tests.switched_off_while_passing_restores()
     local helper, blocker = blockedHelper(true)
-    check(run(3000, { helper })[helper] == false, "drives through")
+    check(run(3000, { helper })[helper] == false, "OD-003 drives through")
     helper.ad.allowDriveThrough = false
-    check(run(500, { helper })[helper] == true, "stops for obstacles again")
+    check(run(500, { helper })[helper] == true, "OD-006 stops for obstacles again")
     -- The machine drives off: collisions come back as usual
     world.positions[nodeOf(blocker)] = { 0, 0, 100 }
     world.hits.onProbeHit = {}
     run(2000, { helper })
-    check(pairCalls(true) == pairCalls(false), "every pair switched back on")
+    check(pairCalls(true) == pairCalls(false), "OD-006 every pair switched back on")
     check(NoAICollisions.aiStates[helper] == nil or next(NoAICollisions.aiStates[helper].ghostedVehicles) == nil,
-        "nothing left ghosted")
+        "OD-006 nothing left ghosted")
 end
 
 function tests.not_driven_by_autodrive_ignores_setting()
@@ -190,8 +190,8 @@ function tests.not_driven_by_autodrive_ignores_setting()
         speed = s
         NoAICollisions:update(DT)
     end
-    check(speed == 10, "Courseplay drives through after 2 s")
-    check(pairCalls(false) > 0, "collision switched off")
+    check(speed == 10, "OD-004 Courseplay drives through after 2 s")
+    check(pairCalls(false) > 0, "OD-004 collision switched off")
 end
 
 function tests.head_on_other_helper_still_driven_through()
@@ -202,9 +202,36 @@ function tests.head_on_other_helper_still_driven_through()
     b.getReverserDirection = function() return -1 end
     world.hits.onProbeHit = { nodeOf(a), nodeOf(b) }
     local last = run(3000, { a, b })
-    check(last[a] == false, "A drives through B")
-    check(last[b] == true, "B keeps waiting")
-    check(overlapsOf(b) == 0, "B never probes")
+    check(last[a] == false, "OD-008 A drives through B")
+    check(last[b] == true, "OD-001 B keeps waiting")
+    check(overlapsOf(b) == 0, "OD-001 B never probes")
+end
+
+function tests.logged_again_after_allowed_in_between()
+    local helper = blockedHelper(false)
+    run(2000, { helper })
+    check(logsMatching("Helper: AutoDrive's \"Drive through obstructions\" is off") == 1, "OD-005 logged once while off")
+    helper.adActive = false                     -- AutoDrive stops driving it: allowed in between
+    run(1000, {})
+    helper.adActive = true
+    run(1000, { helper })
+    check(logsMatching("Helper: AutoDrive's \"Drive through obstructions\" is off") == 2,
+        "OD-005 logged again after AutoDrive wasn't driving it")
+    helper.ad.allowDriveThrough = true
+    run(1000, { helper })
+    helper.ad.allowDriveThrough = false
+    run(1000, { helper })
+    check(logsMatching("Helper: AutoDrive's \"Drive through obstructions\" is off") == 3,
+        "OD-005 logged again after the setting was on")
+end
+
+function tests.deleted_vehicle_forgotten()
+    local helper = blockedHelper(false)
+    run(1000, { helper })
+    check(NoAICollisions.driveThroughOff[helper] == true, "test setup: remembered")
+    helper.isDeleted = true
+    run(1000, {})
+    check(NoAICollisions.driveThroughOff[helper] == nil, "OD-005 a deleted vehicle is forgotten")
 end
 
 return tests
