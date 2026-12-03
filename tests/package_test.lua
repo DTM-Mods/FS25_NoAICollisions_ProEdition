@@ -128,6 +128,33 @@ function tests.without_pair_collision()
     check(parked ~= nil, "test setup")
 end
 
+function tests.without_pair_collision_drives_into_vehicles()
+    setPairCollision = nil
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local parked = makeVehicle("Parked", 0, 10)
+    world.hits.onProbeHit = { nodeOf(parked) }
+    check(runAD(1950, { helper })[helper] == true, "MOD-024 waits as usual while blocked for less than 2000 ms")
+    check(runAD(100, { helper })[helper] == false, "MOD-024 then drives on, into the game vehicle")
+    check(next(NoAICollisions.pairGhosts) == nil and next(stateOf(helper).ghostedVehicles) == nil
+        and world.masks[nodeOf(parked)] == CollisionFlag.VEHICLE + CollisionFlag.DEFAULT + CollisionFlag.TREE,
+        "MOD-024 the vehicle stays solid")
+end
+
+function tests.log_names()
+    setup()
+    local truck = makeADHelper("Truck", 0, 0, false)
+    truck.getFullName = nil
+    truck.configFileName = "data/vehicles/truck.xml"
+    NoAICollisions:checkDriveThroughAllowed(truck)
+    check(logsMatching("] data/vehicles/truck.xml: AutoDrive's \"Drive through obstructions\" is off") == 1,
+        "MOD-027 without a full name: the config file name")
+    local named = makeADHelper("Named", 50, 0, false)
+    named.configFileName = "data/vehicles/named.xml"
+    NoAICollisions:checkDriveThroughAllowed(named)
+    check(logsMatching("] Named: AutoDrive's") == 1 and logsMatching("named.xml") == 0, "MOD-027 the full name first")
+end
+
 function tests.without_wheel_physics()
     WheelPhysics = nil
     setup()

@@ -3,8 +3,9 @@ What the mod switches off when a helper drives through something, and when it sw
 game vehicles (pair collision and wheels) and world objects. The helper's load passes through along with it.
 
 ## Traffic cars
-- **PASS-001** A traffic car in the path becomes pass-through at once (TRAF-011) and is tracked as already
-  standing, so the traffic logic turns it solid again (TRAF-020).
+- **PASS-001** A traffic car in the path becomes pass-through at once (TRAF-011). One the traffic logic doesn't
+  track yet is tracked as already standing (2000 ms, STOP_TIME); one it already tracks keeps its entry. Either way the
+  traffic logic turns it solid again (TRAF-020).
 
 ## Game vehicles
 - **PASS-010** For a game vehicle in the path, collision is switched off (pair collision) between every body of the
@@ -26,7 +27,7 @@ game vehicles (pair collision and wheels) and world objects. The helper's load p
   vehicle's wheels turn back once it is out of the jam, the helper's once it passes through no vehicle.
 - **PASS-021** The mask comes from the wheel's collisionMask, else its configCollisionMask, else
   WheelPhysics.COLLISION_MASK. The flags are left out only while the game's WheelPhysics.updateBase runs, and the
-  wheel's own value is put back afterwards; wheels with no count run unchanged. The first changed mask is logged
+  wheel's own value is put back afterward; wheels with no count run unchanged. The first changed mask is logged
   once ("Helper wheel mask ...").
 - **PASS-022** The wheel hook is installed once, even when a map loads again.
 

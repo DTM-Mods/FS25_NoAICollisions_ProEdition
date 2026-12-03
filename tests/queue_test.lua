@@ -140,6 +140,15 @@ function tests.lane_unknown_width_is_3_m()
     check(drivesThrough(a, b), "QUEUE-004 unknown widths count as 3 m")
 end
 
+function tests.own_unknown_width_is_3_m()
+    setup()
+    local a = makeCP("A", 0, 0)
+    a.size = { length = 8 }
+    local b = makeCP("B", 1.4, 10)
+    b.size = { width = 2, length = 8 }
+    check(not drivesThrough(a, b), "QUEUE-004 this helper's unknown width counts as 3 m: 1.4 m to the side is its lane")
+end
+
 function tests.lane_uses_the_bounding_box_centers()
     setup()
     local a = makeCP("A", 0, 0)
@@ -291,6 +300,17 @@ function tests.distance_from_the_current_waypoint()
     setRoute(b, 7, { { 0, 12 }, { 0, 70 }, { 0, 50 } }, 1)     -- 2 + 58 + 20 = 80 m along every later waypoint
     check(NoAICollisions:isBehindOnSameDestination(a, b) == false and NoAICollisions:isBehindOnSameDestination(b, a) == true,
         "QUEUE-011 through every later waypoint to the last one")
+end
+
+function tests.distance_counts_every_leg()
+    local a, b = sameDestination()
+    setRoute(a, 7, { { 0, 10 }, { 0, 20 }, { 0, 30 } }, 1)    -- 10 + 10 + 10 = 30 m along the route
+    world.positions[nodeOf(b)] = { 0, 0, 1 }
+    setRoute(b, 7, { { 0, 30 } }, nil)                        -- 29 m straight
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == true, "QUEUE-011 every leg counts: 30 m is behind 29 m")
+    world.positions[nodeOf(b)] = { 0, 0, -1 }                 -- 31 m straight
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false and NoAICollisions:isBehindOnSameDestination(b, a) == true,
+        "QUEUE-011 every leg counts: 30 m is ahead of 31 m")
 end
 
 function tests.straight_without_a_current_waypoint()

@@ -17,7 +17,7 @@
 --     physics engine shove the vehicles apart violently.
 --
 -- Helpers that are stopped:
---   * AutoDrive (forwards and reversing), Courseplay and the base game helper
+--   * AutoDrive (forward and reversing), Courseplay and the base game helper
 --     are hooked where they decide to stop for an obstacle.
 --   * If a helper has been stopped for BLOCK_TIME and a box probe finds a car
 --     or vehicle in its path, it ignores the stop and drives on along its
@@ -877,7 +877,7 @@ end
 -- Same lane: this helper's center lies within the wider of the two widths,
 -- measured across the direction a unit of the other helper is facing. One in
 -- the next lane over (two helpers leaving a two-lane silo side by side) is not
--- in line with it, even when this one turns towards it.
+-- in line with it, even when this one turns toward it.
 function NoAICollisions:isInSameLane(rootVehicle, otherVehicle)
     local x, y, z = getVehicleCenter(rootVehicle)
     if x == nil then

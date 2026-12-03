@@ -204,6 +204,34 @@ function tests.tree_passed_through_next_scan()
         "CONT-011 PASS-031 world collision comes back once clear")
 end
 
+function tests.tree_logged_once_while_passing_through()
+    setup()
+    local helper = makeVehicle("Courseplay", 0, 0)
+    helper.aiActive = true
+    local tree = makeWorldObject(0, 4.4)
+    world.hits.onTreeContact = { tree }
+    world.hits.onWorldContact = { tree }              -- still inside it: keeps passing through
+    scan(6)
+    check(stateOf(helper).ghostedWorld ~= nil, "test setup: passing through")
+    check(logsMatching("Courseplay driving into a tree, passing through it.") == 1,
+        "CONT-011 logged once, not again while it keeps passing through")
+end
+
+function tests.no_tree_log_when_already_passing_through()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local wall = makeWorldObject(0, 9)
+    world.hits.onWorldHit = { wall }
+    world.hits.onWorldContact = { wall }
+    check(runAD(2100, { helper })[helper] == false and stateOf(helper).ghostedWorld ~= nil,
+        "test setup: passing through world objects in its path")
+    local ghosted = stateOf(helper).ghostedWorld
+    world.hits.onTreeContact = { makeWorldObject(0, 4.4) }
+    runAD(1500, { helper })
+    check(logsMatching("driving into a tree") == 0 and stateOf(helper).ghostedWorld == ghosted,
+        "CONT-011 a helper already passing through world objects: nothing new, no tree log")
+end
+
 function tests.not_a_tree()
     setup()
     local helper = makeVehicle("Courseplay", 0, 0)

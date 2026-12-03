@@ -173,6 +173,17 @@ function tests.autodrive_front_sensor()
     check(r.passed == false, "HOOK-012 so it drives on after 2 s")
 end
 
+function tests.autodrive_drive_to_point_ignores_stuck()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)       -- speed 0: standing still while AutoDrive drives
+    local parked = makeVehicle("Parked", 0, 10)
+    world.hits.onProbeHit = { nodeOf(parked) }
+    world.detected = false
+    local r = follow(helper, 6000, true)
+    check(r.passed == true and r.check == false and #world.pairCalls == 0,
+        "HOOK-012 standing still doesn't count as blocked in driveToPoint: never driven on")
+end
+
 function tests.autodrive_drive_to_point_without_checks()
     setup()
     local helper = makeADHelper("Helper", 0, 0)
@@ -265,6 +276,19 @@ function tests.base_game_helper()
     check(distances[#distances] == math.huge, "HOOK-030 and an infinite distance")
 end
 
+function tests.base_game_handler_without_vehicle()
+    setup()
+    local counter = countDecisions()
+    local handler = { isBlocked = true }
+    local blocked = {}
+    AICollisionTriggerHandler.setIsBlockedCallback(handler, function(isBlocked) table.insert(blocked, isBlocked) end)
+    advance(3000, function() AICollisionTriggerHandler.update(handler, DT, 1) end)
+    check(handler.updates == 60 and counter.n == 0,
+        "HOOK-030 a handler without a vehicle is updated as usual, without asking the mod")
+    handler.isBlockedCallback(true)
+    check(#blocked == 1 and blocked[1] == true, "HOOK-030 its blocked callback is unchanged")
+end
+
 function tests.base_game_direction()
     local helper, handler = baseGame()
     g_time = g_time + DT
@@ -272,10 +296,10 @@ function tests.base_game_direction()
     check(stateOf(helper).moveForwards == false, "HOOK-030 a moving direction below 0 is reversing")
     g_time = g_time + DT
     AICollisionTriggerHandler.update(handler, DT, 0)
-    check(stateOf(helper).moveForwards == true, "HOOK-030 a moving direction of 0 is forwards")
+    check(stateOf(helper).moveForwards == true, "HOOK-030 a moving direction of 0 is forward")
     g_time = g_time + DT
     AICollisionTriggerHandler.update(handler, DT, nil)
-    check(stateOf(helper).moveForwards == true, "HOOK-030 no moving direction is forwards")
+    check(stateOf(helper).moveForwards == true, "HOOK-030 no moving direction is forward")
 end
 
 function tests.base_game_blocked_reported_on_change()

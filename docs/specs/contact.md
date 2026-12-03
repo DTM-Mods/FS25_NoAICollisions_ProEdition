@@ -21,5 +21,6 @@ helper driving into a tree passes through it.
   allowed, OD-001), a box around each unit, 0.5 m (TREE_MARGIN) out on every side and starting 0.5 m above its
   root, that looks for trees (the TREE flag). It needs world pass-through (MOD-026) and the TREE flag.
 - **CONT-011** A tree found (not a trigger, not part of a vehicle, not the helper's load) within the last 1000 ms
-  makes the helper pass through world objects at the next scan, without waiting to be stopped (PASS-030), and logs
-  "<helper> driving into a tree, passing through it."; world collision comes back as in PASS-031.
+  makes a helper that isn't passing through world objects yet pass through them at the next scan, without waiting to
+  be stopped (PASS-030), and logs "<helper> driving into a tree, passing through it." once, not again while it keeps
+  passing through; world collision comes back as in PASS-031.

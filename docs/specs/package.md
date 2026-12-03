@@ -23,12 +23,15 @@ behaves in multiplayer. The mod has no settings, no keys and no texts of its own
   helpers had the drive-through setting off, without restoring anything (the map is going away).
 - **MOD-024** Without the engine's `setPairCollision`, loadMap warns "setPairCollision not available, helpers will
   only drive through traffic cars." and collision with game vehicles is never switched off (no contact check
-  either); traffic cars in a helper's path still become pass-through.
+  either); traffic cars in a helper's path still become pass-through. A helper whose path holds a game vehicle still
+  drives on after 2000 ms (HELP-001), into that vehicle, which stays solid.
 - **MOD-025** Without `WheelPhysics.updateBase` or `bit32`, loadMap warns "WheelPhysics not available, helper wheels
   may still catch on vehicles they drive through." and wheels are never changed.
 - **MOD-026** Without any of the world collision flags (DEFAULT, STATIC_OBJECT, DYNAMIC_OBJECT, TREE, BUILDING), or
   without the engine's `getHasClassId`, `ClassIds` or `getHasTrigger`, helpers never pass through world objects
   or trees.
+- **MOD-027** The log lines name a vehicle by its full name (`getFullName`), or by its config file name when it has
+  none.
 
 ## Multiplayer
 - **MOD-030** The mod sends no network events: every peer (server and clients) runs the traffic logic (TRAF) on

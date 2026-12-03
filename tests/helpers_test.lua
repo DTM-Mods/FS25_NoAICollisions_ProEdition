@@ -127,6 +127,21 @@ function tests.clear_answer_is_never_changed()
     check(#overlapsWith("onProbeHit") == 0, "HELP-007 HELP-010 no path checks while not blocked")
 end
 
+function tests.deleted_or_missing_vehicle_never_driven_on()
+    local helper = blockedByParked()
+    helper.isDeleted = true
+    check(runAD(5000, { helper })[helper] == true, "HELP-008 a deleted vehicle: the sensors' answer, never driven on")
+    check(stateOf(helper) == nil and #world.pairCalls == 0, "HELP-008 no state kept for it, nothing switched off")
+    local cdm = { vehicle = nil }
+    local answers = {}
+    advance(3000, function()
+        answers[ADCollisionDetectionModule.hasDetectedObstable(cdm, DT)] = true
+        answers[ADCollisionDetectionModule.checkReverseCollision(cdm)] = true
+    end)
+    check(answers[true] and not answers[false], "HELP-008 a check without a vehicle: the sensors' answer")
+    check(countKeys(NoAICollisions.aiStates) == 0, "HELP-008 no state kept for a missing vehicle")
+end
+
 function tests.path_box_forwards()
     local helper = blockedByParked()
     helper.size = { width = 3, length = 8, widthOffset = 0.5, lengthOffset = 1 }
@@ -190,6 +205,36 @@ function tests.what_counts_in_the_path()
     check(state.vehicles[deleted] == nil, "HELP-011 never a deleted vehicle")
     check(state.traffic[car] ~= nil, "HELP-011 a TRAFFIC_VEHICLE shape without a node object is a traffic car")
     check(state.traffic[rock] == nil and state.traffic[9999] == nil, "HELP-011 anything else is ignored")
+end
+
+function tests.traffic_shape_with_an_object_without_root_vehicle()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local car = makeTraffic(0, 10)
+    world.objects[car] = {}                          -- a node object, but no root vehicle
+    local bale = makeWorldObject(1, 9, 255)
+    world.objects[bale] = {}
+    world.groups[bale] = CollisionFlag.DYNAMIC_OBJECT
+    world.hits.onProbeHit = { car, bale }
+    runAD(50, { helper })
+    local state = stateOf(helper)
+    check(state.traffic[car] ~= nil, "HELP-011 a TRAFFIC_VEHICLE shape whose node object has no root vehicle is a traffic car")
+    check(state.traffic[bale] == nil, "HELP-011 without the TRAFFIC_VEHICLE group it is ignored")
+end
+
+function tests.without_collision_groups_every_shape_is_traffic()
+    getCollisionFilterGroup = nil
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local rock = makeWorldObject(1, 9, 255)
+    local parked = makeVehicle("Parked", 0, 12)
+    world.hits.onProbeHit = { rock, nodeOf(parked) }
+    runAD(50, { helper })
+    local state = stateOf(helper)
+    check(state.traffic[rock] ~= nil,
+        "HELP-011 without getCollisionFilterGroup a shape that is not part of a game vehicle is a traffic car")
+    check(state.traffic[nodeOf(parked)] == nil and state.vehicles[parked] ~= nil,
+        "HELP-011 a part of a game vehicle still puts that vehicle in the path")
 end
 
 function tests.world_objects_in_the_path()
@@ -264,6 +309,21 @@ function tests.own_load_is_never_in_the_path()
         "HELP-015 the load is not in its path or touching it")
 end
 
+function tests.part_of_a_load_vehicle_is_load()
+    setup()
+    local helper = makeADHelper("Flatbed", 0, 0)
+    local tractor = makeVehicle("Carried tractor", 0, 1)
+    tractor.getDynamicMountObject = function() return helper end   -- parked, mounted on the flatbed: its load
+    local implement = attachUnit(tractor, "Its implement", 0, -2)
+    world.hits.onProbeHit = { nodeOf(implement) }
+    world.hits.onContactHit = { nodeOf(implement) }
+    check(runAD(5000, { helper })[helper] == true,
+        "HELP-015 a part of a vehicle whose root vehicle is its load is no obstacle: it keeps waiting")
+    local state = stateOf(helper)
+    check(state.vehicles[tractor] == nil and state.contacts[tractor] == nil and #world.pairCalls == 0,
+        "HELP-015 not in its path or touching it")
+end
+
 function tests.stuck_counts_as_blocked()
     local helper, parked = blockedByParked()
     world.detected = false
@@ -326,6 +386,23 @@ function tests.helper_state_is_forgotten()
     check(stateOf(helper) ~= nil, "HELP-030 kept for 10 s after its last check")
     advance(1500)
     check(stateOf(helper) == nil, "HELP-030 forgotten 10 s after its last check")
+end
+
+function tests.contact_scanned_helper_is_kept()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    helper.speed = 10
+    world.detected = false
+    advance(500)                                       -- the first scan (at 50 ms) contact-scans it
+    local state = stateOf(helper)
+    check(state ~= nil, "test setup: contact-scanned")
+    advance(15000)                                     -- never checked by its hook, contact-scanned every scan
+    check(stateOf(helper) == state, "HELP-030 kept while it is contact-scanned, even without any check")
+    helper.adActive = false                            -- last contact scan at 15050 ms
+    advance(9500)
+    check(stateOf(helper) == state, "HELP-030 kept for 10 s after its last contact scan")
+    advance(1000)
+    check(stateOf(helper) == nil, "HELP-030 forgotten 10 s after its last contact scan")
 end
 
 function tests.helper_state_kept_while_something_is_switched_off()

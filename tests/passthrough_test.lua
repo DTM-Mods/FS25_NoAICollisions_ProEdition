@@ -46,6 +46,21 @@ function tests.traffic_in_path_becomes_pass_through()
     check(world.masks[car] == original, "PASS-001 TRAF-020 the traffic logic turns it solid again")
 end
 
+function tests.traffic_already_tracked_keeps_its_entry()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local car = makeTraffic(0, 10)
+    local original = world.masks[car]
+    world.hits.onTrafficOverlap = { car }           -- the traffic logic finds it around the helper
+    world.hits.onProbeHit = { car }
+    runAD(100, { helper })
+    local entry = NoAICollisions.tracked[car]
+    check(entry ~= nil and entry.stoppedTime == 0, "test setup: tracked by the traffic logic")
+    check(runAD(1950, { helper })[helper] == false, "test setup: the helper drives through")
+    check(NoAICollisions.tracked[car] == entry, "PASS-001 a car the traffic logic already tracks keeps its entry")
+    check(world.masks[car] == original - VEHICLE, "PASS-001 and becomes pass-through")
+end
+
 function tests.pair_collision_with_every_body()
     setup()
     local helper = makeADHelper("Helper", 0, 0)
@@ -227,7 +242,7 @@ function tests.wheels_leave_vehicle_out()
     WheelPhysics.updateBase(otherWheel)
     check(world.wheelMasks[1] == 255 - VEHICLE and world.wheelMasks[2] == 255 - VEHICLE,
         "PASS-020 PASS-021 VEHICLE is left out while the game updates the wheel")
-    check(helperWheel.collisionMask == 255, "PASS-021 the wheel's own value is put back afterwards")
+    check(helperWheel.collisionMask == 255, "PASS-021 the wheel's own value is put back afterward")
     clearPath()
     helperWheel.isPositionDirty = false
     world.positions[nodeOf(other)] = { 0, 0, 30 }

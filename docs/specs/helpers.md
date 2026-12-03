@@ -20,23 +20,27 @@ path in QUEUE, how each helper is asked in HOOK.
 - **HELP-006** A helper whose path holds only things it already passes through (it partly drove into them) drives
   on at once when it is blocked again.
 - **HELP-007** While its sensors report clear, the mod never changes the helper's answer.
+- **HELP-008** For a deleted vehicle, or a check that comes without a vehicle, the mod never drives on: the hook
+  returns the helper's own answer, and no state is kept for it.
 
 ## What is in its path
 - **HELP-010** While it is blocked, at most every 250 ms (PROBE_INTERVAL), the mod checks a box for traffic cars and
   vehicles per unit (the helper and every attached implement and trailer with a component and a size): as wide as
   the unit plus 0.3 m on each side, 3 m high from the unit's root, and as long as the unit plus 15 m (PROBE_LENGTH)
-  in front of it, or behind it when it reverses, turned with the unit. A unit of unknown size counts as 3 m wide
-  and 4 m long.
+  in front of it, or behind it when it reverses, turned with the unit. A unit whose size has no width or length
+  counts as 3 m wide or 4 m long.
 - **HELP-011** A part of a game vehicle found there puts its root vehicle in the path (never the helper itself or a
-  deleted vehicle); a shape without a node object whose collision group includes TRAFFIC_VEHICLE is a traffic car
-  in the path; anything else found is ignored.
+  deleted vehicle); a shape that is not part of a game vehicle (no node object, or one without a root vehicle) whose
+  collision group includes TRAFFIC_VEHICLE is a traffic car in the path; anything else found is ignored. When the
+  engine has no `getCollisionFilterGroup`, every shape that is not part of a game vehicle counts as a traffic car.
 - **HELP-012** When world objects can be passed through (MOD-026), the same box, starting 0.5 m (WORLD_PROBE_LIFT)
   above the root so the ground doesn't count, looks for world objects: a shape that is not a trigger and not part of
   a game vehicle is a world object in the path; a game vehicle part found by it puts that vehicle in the path.
 - **HELP-013** A third box around each unit, 0.3 m (CONTACT_MARGIN) out on every side and 3 m high, finds vehicles
   touching the helper (QUEUE-002).
 - **HELP-014** What was found stays in the path for 1000 ms (SEEN_TIMEOUT) after it was last found.
-- **HELP-015** The helper's own load (PASS-040) is never in its path or touching it.
+- **HELP-015** The helper's own load (PASS-040) is never in its path or touching it, and neither is any part of a
+  vehicle whose root vehicle is part of that load (an implement attached to a tractor carried on a flatbed).
 
 ## Stuck
 - **HELP-020** An AutoDrive helper whose sensors see nothing, but that is driving (not holding on purpose) and has

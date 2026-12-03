@@ -11,8 +11,8 @@ an unload point, is left alone, and AutoDrive helpers going to the same map pin 
   drives (its forward, turned around while it reverses; each vehicle's reverser counts) faces it or crosses its
   path, and is driven through.
 - **QUEUE-004** A helper facing within 45 degrees of the way this one drives but in another lane is driven through.
-  Same lane: the center of this helper's bounding box lies within half the wider of the two widths (3 m when
-  unknown) of the center line of any unit of the other helper.
+  Same lane: the center of this helper's bounding box lies within half the wider of two widths, this helper's own
+  (its root vehicle's) and that unit's (3 m each when unknown), of the center line of any unit of the other helper.
 - **QUEUE-005** A helper ahead in the same lane and facing the same way is waiting its turn, so this one keeps
   waiting, unless it is stopped by this one too: it was checked within the last 1000 ms, it is blocked or driving
   through, and it found this helper in its path within the last 1000 ms. Then the two are deadlocked and this one
