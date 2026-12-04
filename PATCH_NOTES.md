@@ -1,5 +1,10 @@
 # No AI Collisions Pro Edition - Patch Notes
 
+## 1.5.0.7
+
+- Fixed: a helper stopped by a traffic car that vehicles already drive through (one the mod never needs to change) waited 2 seconds again every time it was stopped. It now drives on at once.
+- Fixed: loading a savegame a second time in the same game session logged the warning "No helper (base game, AutoDrive, Courseplay) could be hooked", although the helpers still drive through obstructions. The warning now only shows when no helper is hooked at all.
+
 ## 1.5.0.6
 
 - Fixed: an AutoDrive helper pulling away from a vehicle it touched switched collision with it off and on again up to three times and logged "touching ..., passing through" each time. It now passes through once and collision comes back once.

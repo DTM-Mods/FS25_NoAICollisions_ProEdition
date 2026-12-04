@@ -458,6 +458,12 @@ function NoAICollisions:setGhosted(node, ghosted)
     end
 end
 
+-- A shape whose mask has no VEHICLE flag: vehicles drive through it already
+function NoAICollisions:isPassThroughForVehicles(node)
+    local mask = getCollisionFilterMask(node)
+    return mask ~= nil and not hasFlag(mask, self.vehicleFlag)
+end
+
 -- Conservative distance check against every player vehicle, parked ones
 -- included, so a car never turns solid inside a trailer or tractor.
 function NoAICollisions:isOverlappingPlayerVehicle(node)
@@ -1014,7 +1020,9 @@ function NoAICollisions:getPathStatus(state)
             state.traffic[node] = nil
         else
             hasObstacle = true
-            if self.ghosted[node] == nil then
+            -- A car vehicles already pass through (no VEHICLE in its mask,
+            -- never changed by setGhosted) counts as passed through
+            if self.ghosted[node] == nil and not self:isPassThroughForVehicles(node) then
                 allGhosted = false
             end
         end
@@ -1602,7 +1610,17 @@ function NoAICollisions:installHelperHooks()
         Logging.info("[%s] Base game helpers will drive through obstructions after 2 seconds.", self.MOD_NAME)
     end
 
+    -- Classes hooked by an earlier load still drive through obstructions
+    local active = hooked
     if hooked == 0 then
+        for _, name in ipairs({ "ADCollisionDetectionModule", "ProximityController", "AICollisionTriggerHandler" }) do
+            local class = findClass(name)
+            if class ~= nil and class.noAICollisionsHooked then
+                active = active + 1
+            end
+        end
+    end
+    if active == 0 then
         Logging.warning("[%s] No helper (base game, AutoDrive, Courseplay) could be hooked, helpers will not drive through obstructions.", self.MOD_NAME)
     end
 end

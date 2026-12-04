@@ -11,7 +11,7 @@ What to enter in the GIANTS ModHub upload form for this mod. Each text box below
 | Title English | No AI Collisions Pro Edition |
 | Title German | Keine KI-Kollisionen Pro Edition |
 | Title French | Pas de collisions IA Pro Edition |
-| Version | `1` `5` `0` `1` |
+| Version | `1` `5` `0` `7` |
 | Author | DTM Mods, PropaineX |
 | Manufacturer | Lizard |
 | Category 1 | Gameplay |
@@ -49,6 +49,7 @@ Never get stuck in AI traffic again!
 - AutoDrive helpers going to the same destination wait in line for their turn and never drive into each other: the one further from the destination waits until the one ahead has moved on.
 - A helper's load drives through along with it: pallets, bales and logs on a truck or trailer (strapped down, loaded by an autoloader or just standing in it) never push the other vehicle.
 - Collisions are turned back on as soon as the helper has cleared the obstruction.
+- With AutoDrive Overdrive, "Drive through obstructions (No AI Collisions)" in a vehicle's AutoDrive settings decides it per vehicle: set to No, that AutoDrive helper waits like normal AutoDrive.
 - Works for you and your helpers, in single player and multiplayer.
 ```
 
@@ -68,6 +69,7 @@ Nie wieder im KI-Verkehr steckenbleiben!
 - AutoDrive-Helfer mit demselben Ziel warten in einer Reihe, bis sie an der Reihe sind, und fahren nie ineinander: Der weiter vom Ziel entfernte wartet, bis der vordere weitergefahren ist.
 - Die Ladung eines Helfers fährt mit ihm hindurch: Paletten, Ballen und Stämme auf einem LKW oder Anhänger (festgezurrt, von einem Autoloader geladen oder einfach darauf stehend) schieben das andere Fahrzeug nie weg.
 - Die Kollisionen werden wieder eingeschaltet, sobald der Helfer das Hindernis hinter sich gelassen hat.
+- Mit AutoDrive Overdrive entscheidet "Durch Hindernisse fahren (No AI Collisions)" in den AutoDrive-Einstellungen eines Fahrzeugs für jedes Fahrzeug einzeln: Auf Nein wartet dieser AutoDrive-Helfer wie sonst bei AutoDrive.
 - Funktioniert für dich und deine Helfer, im Einzelspieler und im Mehrspieler.
 ```
 
@@ -87,10 +89,11 @@ Ne restez plus jamais bloqué dans la circulation IA !
 - Les ouvriers AutoDrive qui vont à la même destination attendent leur tour en file et ne se percutent jamais : celui qui est le plus loin de la destination attend que celui de devant soit reparti.
 - Le chargement d'un ouvrier passe avec lui : palettes, balles et grumes sur un camion ou une remorque (sanglées, chargées par un autochargeur ou simplement posées) ne poussent jamais l'autre véhicule.
 - Les collisions sont réactivées dès que l'ouvrier a dépassé l'obstacle.
+- Avec AutoDrive Overdrive, le réglage « Drive through obstructions (No AI Collisions) » dans les paramètres AutoDrive d'un véhicule décide pour chaque véhicule : sur Non, cet ouvrier AutoDrive attend comme avec AutoDrive normal.
 - Fonctionne pour vous et vos ouvriers, en solo et en multijoueur.
 ```
 
 ## Before uploading
 
 - An older, separate mod "No AI Collisions" (`FS25_NoAICollisions`, version 1.1.0.1, also by PropaineX) exists with the same basic feature. ModHub rejects near-copies of existing mods: upload only one of the two, and if the old one is already on ModHub, update that one instead of adding this as a new mod (owner's decision).
-- The mod itself is English only: modDesc has no German or French title or description (the old "No AI Collisions" had a German one, which the German texts here reuse). The texts here do not add translations to the mod.
+- modDesc has an English title and an English and German description (the German one reuses the old "No AI Collisions" texts); it has no German or French title and no French description. The other texts here do not add translations to the mod.

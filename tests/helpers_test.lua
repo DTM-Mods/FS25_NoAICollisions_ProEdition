@@ -112,6 +112,29 @@ function tests.already_inside_drives_on_at_once()
     check(pairOff(nodeOf(helper), nodeOf(parked)), "HELP-006 still passing through")
 end
 
+function tests.traffic_without_vehicle_flag_counts_as_passed_through()
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local car = makeTraffic(0, 10)
+    world.masks[car] = CollisionFlag.DEFAULT + CollisionFlag.TRAFFIC_VEHICLE   -- vehicles already pass through it
+    world.hits.onProbeHit = { car }
+    check(runAD(50, { helper })[helper] == false, "HELP-009 only a car without VEHICLE in its mask: drives on at once")
+    check(stateOf(helper).traffic[car] ~= nil, "test setup: the car is in the path")
+    world.detected = false
+    runAD(50, { helper })                           -- clear for a moment
+    world.detected = true
+    check(runAD(50, { helper })[helper] == false, "HELP-009 blocked again: drives on at once again, no 2000 ms wait")
+    check(world.masks[car] == CollisionFlag.DEFAULT + CollisionFlag.TRAFFIC_VEHICLE and NoAICollisions.ghosted[car] == nil,
+        "HELP-009 TRAF-012 its mask is left as it is")
+    -- next to a car that does collide with vehicles, the usual wait stands
+    local solid = makeTraffic(1, 12)
+    world.hits.onProbeHit = { car, solid }
+    world.detected = false
+    runAD(50, { helper })
+    world.detected = true
+    check(runAD(1500, { helper })[helper] == true, "HELP-009 HELP-001 with a solid car in the path too it waits")
+end
+
 function tests.clear_answer_is_never_changed()
     setup()
     local helper = makeADHelper("Helper", 0, 0)

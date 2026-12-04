@@ -9,8 +9,11 @@ on while the mod says so.
 - **HOOK-002** Each class is hooked only once, even when a map loads again. Each hooked helper logs one line
   ("AutoDrive helpers will drive through obstructions after 2 seconds (unless ...)", "Courseplay helpers will
   drive through obstructions after 2 seconds.", "Base game helpers will drive through obstructions after 2
-  seconds."). When a loadMap hooks no class (none found, or all of them already hooked by an earlier load), a
-  warning says helpers will not drive through obstructions.
+  seconds.").
+- **HOOK-003** When no helper class is hooked at all after a loadMap (none was found, and none was hooked by an
+  earlier load), a warning says "No helper (base game, AutoDrive, Courseplay) could be hooked, helpers will not
+  drive through obstructions." A second load whose classes were all hooked by an earlier load hooks nothing new and
+  logs no warning (they still drive through obstructions).
 
 ## AutoDrive
 - **HOOK-010** AutoDrive's obstacle check (`ADCollisionDetectionModule.hasDetectedObstable`) counts as blocked when

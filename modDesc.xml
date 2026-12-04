@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>DTM Mods, PropaineX</author>
-    <version>1.5.0.6</version>
+    <version>1.5.0.7</version>
 
     <title>
         <en>No AI Collisions Pro Edition</en>
@@ -25,10 +25,9 @@ Never get stuck in AI traffic again!
 - With AutoDrive Overdrive, "Drive through obstructions (No AI Collisions)" in a vehicle's AutoDrive settings decides it per vehicle: set to No, that AutoDrive helper waits like normal AutoDrive.
 - Works for you and your helpers, in single player and multiplayer.
 
-Changelog 1.5.0.6:
-- Fixed: an AutoDrive helper pulling away from a vehicle it touched no longer switches collision off and on again several times (and logs it each time).
-- Fixed: a helper standing close to a tree no longer switches between solid and pass-through every 1.5 seconds.
-- Fixed: on a game without pair collision, a helper no longer pushes into a game vehicle in its path; it waits behind it.]]></en>
+Changelog 1.5.0.7:
+- Fixed: a helper stopped by a traffic car that vehicles already drive through no longer waits 2 seconds every time; it drives on at once.
+- Fixed: loading a savegame a second time no longer warns in the log that no helper could be hooked.]]></en>
         <de><![CDATA[Beschreibung: Stillstehende KI-Verkehrsautos werden durchlässig, sodass du nie hinter ihnen feststeckst, und Helfer fahren nach 2 Sekunden durch das, was sie blockiert, statt ewig zu warten.
 Tastenkombinationen: keine, keine Einstellungen nötig - einfach die Mod aktivieren.
 GitHub: https://github.com/DTM-Mods/FS25_NoAICollisions_ProEdition
@@ -46,10 +45,9 @@ Nie wieder im KI-Verkehr steckenbleiben!
 - Mit AutoDrive Overdrive entscheidet "Durch Hindernisse fahren (No AI Collisions)" in den AutoDrive-Einstellungen eines Fahrzeugs für jedes Fahrzeug einzeln: Auf Nein wartet dieser AutoDrive-Helfer wie sonst bei AutoDrive.
 - Funktioniert für dich und deine Helfer, im Einzelspieler und im Mehrspieler.
 
-Changelog 1.5.0.6:
-- Behoben: Ein AutoDrive-Helfer, der von einem berührten Fahrzeug wegfährt, schaltet die Kollision nicht mehr mehrmals aus und wieder ein (und schreibt es nicht mehr jedes Mal ins Log).
-- Behoben: Ein Helfer, der dicht an einem Baum steht, wechselt nicht mehr alle 1,5 Sekunden zwischen fest und durchlässig.
-- Behoben: Ohne Paar-Kollision im Spiel schiebt ein Helfer nicht mehr in ein Fahrzeug in seinem Weg, sondern wartet dahinter.]]></de>
+Changelog 1.5.0.7:
+- Behoben: Ein Helfer, der von einem Verkehrsauto aufgehalten wird, durch das Fahrzeuge ohnehin hindurchfahren, wartet nicht mehr jedes Mal 2 Sekunden, sondern fährt sofort weiter.
+- Behoben: Wird ein Spielstand ein zweites Mal geladen, warnt das Log nicht mehr, dass kein Helfer eingebunden werden konnte.]]></de>
     </description>
 
     <iconFilename>icon_NoAICollisions.dds</iconFilename>

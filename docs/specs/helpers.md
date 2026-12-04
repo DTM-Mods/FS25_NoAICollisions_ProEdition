@@ -22,6 +22,9 @@ path in QUEUE, how each helper is asked in HOOK.
 - **HELP-007** While its sensors report clear, the mod never changes the helper's answer.
 - **HELP-008** For a deleted vehicle, or a check that comes without a vehicle, the mod never drives on: the hook
   returns the helper's own answer, and no state is kept for it.
+- **HELP-009** A traffic car whose collision mask doesn't include VEHICLE (TRAF-012: vehicles already pass through
+  it) counts as one the helper already passes through (HELP-006): a helper whose path holds only such cars and
+  things it already passes through drives on at once when it is blocked, every time, without the 2000 ms wait.
 
 ## What is in its path
 - **HELP-010** While it is blocked, at most every 250 ms (PROBE_INTERVAL), the mod checks a box for traffic cars and

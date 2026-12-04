@@ -46,7 +46,7 @@ end
 
 function tests.hooked_once_and_logged()
     setup()
-    check(logsMatching("could be hooked") == 0, "HOOK-002 no warning when something was hooked")
+    check(logsMatching("could be hooked") == 0, "HOOK-003 no warning when something was hooked")
     local hooks = { ADCollisionDetectionModule.hasDetectedObstable, ADCollisionDetectionModule.checkReverseCollision,
         ADSpecialDrivingModule.driveToPoint, ProximityController.getDriveData, AICollisionTriggerHandler.update,
         AICollisionTriggerHandler.setIsBlockedCallback, AICollisionTriggerHandler.setCollisionDistanceCallback }
@@ -64,7 +64,7 @@ function tests.hooked_once_and_logged()
         "HOOK-002 Courseplay logged once")
     check(logsMatching("info: [FS25_NoAICollisions_ProEdition] Base game helpers will drive through obstructions after 2 seconds.") == 1,
         "HOOK-002 base game logged once")
-    check(logsMatching("could be hooked") == 1, "HOOK-002 a second load hooks nothing new and warns")
+    check(logsMatching("could be hooked") == 0, "HOOK-003 a second load hooks nothing new and logs no warning")
 end
 
 function tests.nothing_to_hook_warns()
@@ -73,7 +73,10 @@ function tests.nothing_to_hook_warns()
     AICollisionTriggerHandler = nil
     setup()
     check(logsMatching("warning: [FS25_NoAICollisions_ProEdition] No helper (base game, AutoDrive, Courseplay) could be hooked, helpers will not drive through obstructions.") == 1,
-        "HOOK-002 a warning when no helper can be hooked")
+        "HOOK-003 a warning when no helper can be hooked")
+    NoAICollisions:deleteMap()
+    setup()
+    check(logsMatching("could be hooked") == 2, "HOOK-003 still none hooked on the next load: it warns again")
 end
 
 function tests.autodrive_obstacle_check()

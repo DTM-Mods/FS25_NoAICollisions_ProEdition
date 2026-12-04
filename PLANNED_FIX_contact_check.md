@@ -1,9 +1,10 @@
-# Planned fix: contact check (BUILT in 1.5.0.0)
+# Planned fix: contact check (released in 1.5.0.0)
 
-Written 2026-11-10 (Claude). Status: **built 2026-11-10 in 1.5.0.0** (`updateContacts`, `probeContacts`,
-`ghostVehicle` in scripts/NoAICollisions.lua). Mock test passed (13 checks); untested in the game, not zipped.
-Version now: 1.4.1.0. This fix would be a new feature, so it would ship as 1.5.0.0. This is a Pro Edition of someone
-else's mod, so ask before changing anything.
+Written 2026-11-10 (Claude). Status: **built 2026-11-10 and released in 1.5.0.0** (`updateContacts`,
+`probeContacts`, `ghostVehicle` in scripts/NoAICollisions.lua); changed since in 1.5.0.6 (a contact kept for 1000 ms
+holds the pair off, CONT-006). What it does now is specified in docs/specs/contact.md (CONT) and checked by
+tests/contact_test.lua. This file is the original plan, kept as background; the plan below was written before 1.5.0.0
+(version then: 1.4.1.0). This is a Pro Edition of someone else's mod, so ask before changing anything.
 
 ## The problem seen in the game
 
