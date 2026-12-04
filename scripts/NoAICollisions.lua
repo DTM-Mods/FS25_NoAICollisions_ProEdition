@@ -999,10 +999,11 @@ function NoAICollisions:isWaitingHelper(state, otherVehicle)
 end
 
 -- Returns whether anything is in the helper's path, whether all of it
--- already has collisions with the helper switched off, and whether any of it
--- is a helper waiting its turn.
+-- already has collisions with the helper switched off, and whether the helper
+-- must wait for any of it: a helper waiting its turn, or a game vehicle when
+-- pair collision can't be switched off (it would push into it).
 function NoAICollisions:getPathStatus(state)
-    local hasObstacle, allGhosted, hasWaitingHelper = false, true, false
+    local hasObstacle, allGhosted, mustWait = false, true, false
     for rootVehicle, lastSeen in pairs(state.contacts) do
         if rootVehicle.isDeleted or g_time - lastSeen > self.SEEN_TIMEOUT then
             state.contacts[rootVehicle] = nil
@@ -1025,14 +1026,14 @@ function NoAICollisions:getPathStatus(state)
             hasObstacle = true
             if state.ghostedVehicles[rootVehicle] == nil then
                 allGhosted = false
-                if self:isWaitingHelper(state, rootVehicle) then
-                    hasWaitingHelper = true
+                if not self.canDisablePairs or self:isWaitingHelper(state, rootVehicle) then
+                    mustWait = true
                 end
             elseif isHelperActive(rootVehicle) and self:isBehindOnSameDestination(state.rootVehicle, rootVehicle) then
                 -- Already partly inside a helper that is ahead on the way to
                 -- the same pin: stop and let it go first
                 allGhosted = false
-                hasWaitingHelper = true
+                mustWait = true
             end
         end
     end
@@ -1046,7 +1047,7 @@ function NoAICollisions:getPathStatus(state)
             end
         end
     end
-    return hasObstacle, allGhosted, hasWaitingHelper
+    return hasObstacle, allGhosted, mustWait
 end
 
 -- Switches off collision between the helper and one game vehicle (wheels of
@@ -1274,14 +1275,15 @@ function NoAICollisions:shouldDriveOn(vehicle, isBlocked, moveForwards)
         self:probeHelperPath(state, moveForwards ~= false)
     end
 
-    local hasObstacle, allGhosted, hasWaitingHelper = self:getPathStatus(state)
+    local hasObstacle, allGhosted, mustWait = self:getPathStatus(state)
 
     if state.isPushing then
-        if not hasWaitingHelper then
+        if not mustWait then
             self:ghostPath(state)
             return true
         end
-        -- Caught up with a helper that is waiting its turn: queue behind it
+        -- Caught up with a helper that is waiting its turn (or a game vehicle
+        -- it can't pass through): wait behind it
         state.isPushing = false
         state.blockedSince = g_time
         return false
@@ -1296,7 +1298,7 @@ function NoAICollisions:shouldDriveOn(vehicle, isBlocked, moveForwards)
         state.blockedSince = g_time
     end
 
-    if hasObstacle and not hasWaitingHelper and g_time - state.blockedSince >= self.BLOCK_TIME then
+    if hasObstacle and not mustWait and g_time - state.blockedSince >= self.BLOCK_TIME then
         state.blockedSince = nil
         state.isPushing = true
         self:ghostPath(state)
@@ -1333,7 +1335,10 @@ function NoAICollisions:restoreClearedVehicles(state)
         if not release then
             local lastSeen = state.vehicles[otherVehicle]
             local isInPath = lastSeen ~= nil and g_time - lastSeen <= self.SEEN_TIMEOUT
-            release = not isInPath and not self:areVehiclesOverlapping(state.rootVehicle, otherVehicle)
+            -- A contact still kept would switch it off again at once (updateContacts)
+            local touched = state.contacts[otherVehicle]
+            local isTouching = touched ~= nil and g_time - touched <= self.SEEN_TIMEOUT
+            release = not isInPath and not isTouching and not self:areVehiclesOverlapping(state.rootVehicle, otherVehicle)
         end
         if release then
             self:restorePairCollision(nodePairs)
@@ -1389,7 +1394,10 @@ function NoAICollisions:restoreClearedWorld(state)
     if not release then
         local isInPath = state.world ~= nil and g_time - state.world <= self.SEEN_TIMEOUT
         local isTouching = state.worldContact ~= nil and g_time - state.worldContact <= self.SEEN_TIMEOUT
-        release = not isInPath and not isTouching and state.worldChecks >= 2
+        -- A tree still found by the tree check (TREE_MARGIN, wider than the
+        -- box above) would switch it off again at once (updateContacts)
+        local nearTree = state.treeContact ~= nil and g_time - state.treeContact <= self.SEEN_TIMEOUT
+        release = not isInPath and not isTouching and not nearTree and state.worldChecks >= 2
     end
     if release then
         self:restoreWorldCollision(state.ghostedWorld)

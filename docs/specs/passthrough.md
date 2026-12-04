@@ -16,7 +16,8 @@ game vehicles (pair collision and wheels) and world objects. The helper's load p
 - **PASS-012** A vehicle added to a jam also stops colliding with every vehicle the same helper already passes
   through; those two collide again once the helper passes through neither of them and they are clear of each other
   (as in PASS-013), or at once when one of them is deleted.
-- **PASS-013** Collision with a vehicle comes back once it hasn't been in the helper's path for 1000 ms and no unit
+- **PASS-013** Collision with a vehicle comes back once it hasn't been in the helper's path for 1000 ms, it hasn't
+  been found touching the helper for 1000 ms (CONT-006) and no unit
   of the two is within 2 m (PAIR_CLEAR_GAP) of a unit of the other: each unit is a circle of half its larger length
   or width (5 m when unknown) around the center of its bounding box, measured flat. It comes back at once when
   either of them is deleted.
@@ -37,7 +38,8 @@ game vehicles (pair collision and wheels) and world objects. The helper's load p
   of its mask, so it passes through trees, buildings, walls and objects; triggers and shapes without any of these
   flags are left alone. Its wheels leave out the same flags except DEFAULT, so they still stand on the ground.
 - **PASS-031** World collision comes back once no world object has been in the path for 1000 ms, none is inside a
-  box 0.3 m around each unit (from 0.5 m above its root, checked every scan while passing through), and at least two
+  box 0.3 m around each unit (from 0.5 m above its root, checked every scan while passing through), the tree check
+  has found no tree for 1000 ms (CONT-012), and at least two
   of these checks went out since it started; the original masks go back on the shapes that still exist and the
   wheels turn back. It comes back at once when the helper is deleted.
 

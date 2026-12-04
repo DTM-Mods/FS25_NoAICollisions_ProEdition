@@ -1,5 +1,11 @@
 # No AI Collisions Pro Edition - Patch Notes
 
+## 1.5.0.6
+
+- Fixed: an AutoDrive helper pulling away from a vehicle it touched switched collision with it off and on again up to three times and logged "touching ..., passing through" each time. It now passes through once and collision comes back once.
+- Fixed: a helper standing just next to a tree (0.3 to 0.5 m away) switched between solid and pass-through every 1.5 seconds, with a new log line each time. It now stays pass-through until it is clear of the tree.
+- Fixed: when the game can't switch off collision between two vehicles ("setPairCollision not available" in the log), a helper blocked by a game vehicle drove on after 2 seconds and pushed into it. It now waits behind it; traffic cars are still driven through.
+
 ## 1.5.0.5
 
 - Respects AutoDrive Overdrive's per-vehicle setting "Drive through obstructions (No AI Collisions)" (Overdrive tab of the AutoDrive settings). Set to No, that vehicle waits like normal AutoDrive while AutoDrive drives it: no driving through obstructions, no passing through touching vehicles or trees. Other helpers can still drive through it when it blocks them. With the official AutoDrive (no such setting) nothing changes.

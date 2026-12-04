@@ -134,6 +134,27 @@ function tests.contact_dropped_after_1000_ms()
     check(not pairOff(nodeOf(helper), nodeOf(harvester)), "CONT-004 PASS-013 collision back once 2 m clear")
 end
 
+-- The helper pulls away at once: far apart, but the contact is kept for 1000 ms
+function tests.pulling_away_switches_once()
+    local helper = drivingAD()
+    local harvester = makeVehicle("Harvester", 3, 0)
+    world.hits.onContactHit = { nodeOf(harvester) }
+    scan(2)
+    check(pairOff(nodeOf(helper), nodeOf(harvester)), "test setup: passing through")
+    world.hits.onContactHit = {}
+    world.positions[nodeOf(harvester)] = { 30, 0, 0 }
+    scan()
+    check(pairOff(nodeOf(helper), nodeOf(harvester)) and pairCalls(true) == 0,
+        "CONT-006 touching within the last 1000 ms: still pass-through, although far apart")
+    scan()
+    check(pairCalls(true) == 0, "CONT-006 PASS-013 kept while the contact is (1000 ms old)")
+    scan(3)
+    check(not pairOff(nodeOf(helper), nodeOf(harvester)), "CONT-006 PASS-013 collision back once the contact is dropped")
+    check(pairCalls(false, nodeOf(helper), nodeOf(harvester)) == 1 and pairCalls(true, nodeOf(helper), nodeOf(harvester)) == 1,
+        "CONT-006 switched off and on only once")
+    check(logsMatching("Helper touching Harvester") == 1, "CONT-006 CONT-002 logged once")
+end
+
 function tests.courseplay_has_no_contact_check()
     setup()
     local helper = makeVehicle("Courseplay", 0, 0)
@@ -215,6 +236,33 @@ function tests.tree_logged_once_while_passing_through()
     check(stateOf(helper).ghostedWorld ~= nil, "test setup: passing through")
     check(logsMatching("Courseplay driving into a tree, passing through it.") == 1,
         "CONT-011 logged once, not again while it keeps passing through")
+end
+
+-- A tree 0.3 to 0.5 m away: in the tree box, not in the 0.3 m box that keeps world collision off
+function tests.tree_just_outside_contact_box()
+    setup()
+    local helper = makeVehicle("Courseplay", 0, 0)
+    helper.aiActive = true
+    local solid = CollisionFlag.VEHICLE + CollisionFlag.DEFAULT + CollisionFlag.TREE
+    local sets = 0                                    -- mask changes on the helper, also back and forth in one frame
+    local setMask = setCollisionFilterMask
+    setCollisionFilterMask = function(node, mask)
+        if node == nodeOf(helper) then
+            sets = sets + 1
+        end
+        setMask(node, mask)
+    end
+    world.hits.onTreeContact = { makeWorldObject(0, 4.4) }
+    world.hits.onWorldContact = {}
+    advance(6000)
+    check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE and sets == 1,
+        "CONT-012 passes through world objects once and stays so while the tree is found")
+    check(logsMatching("Courseplay driving into a tree, passing through it.") == 1, "CONT-012 CONT-011 logged once")
+    world.hits.onTreeContact = {}
+    scan(2)
+    check(world.masks[nodeOf(helper)] == CollisionFlag.VEHICLE, "CONT-012 PASS-031 not while a tree was found within 1000 ms")
+    scan()
+    check(world.masks[nodeOf(helper)] == solid, "CONT-012 PASS-031 back once no tree was found for 1000 ms")
 end
 
 function tests.no_tree_log_when_already_passing_through()

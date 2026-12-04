@@ -113,32 +113,50 @@ function tests.without_pair_collision()
     setPairCollision = nil
     setup()
     check(logsMatching("warning: [FS25_NoAICollisions_ProEdition] setPairCollision not available, helpers will only drive through traffic cars.") == 1,
-        "MOD-024 a warning without setPairCollision")
+        "MOD-028 a warning without setPairCollision")
     local helper, parked, car = blockedScene()
     local original = world.masks[car]
     runAD(3000, { helper })
     check(next(stateOf(helper).ghostedVehicles) == nil and next(NoAICollisions.pairGhosts) == nil,
-        "MOD-024 collision with game vehicles is never switched off")
-    check(world.masks[car] == original - CollisionFlag.VEHICLE, "MOD-024 traffic cars in the path still become pass-through")
+        "MOD-028 collision with game vehicles is never switched off")
+    check(world.masks[car] == original, "MOD-028 waiting behind the game vehicle: the traffic car next to it stays solid")
+    world.hits.onProbeHit = { car }                   -- the game vehicle is gone, only the traffic car is left
+    runAD(2500, { helper })
+    check(world.masks[car] == original - CollisionFlag.VEHICLE, "MOD-028 traffic cars in the path still become pass-through")
     world.detected = false
     helper.speed = 10
     local before = #overlapsWith("onContactHit")
     advance(2000)
-    check(#overlapsWith("onContactHit") == before, "MOD-024 no contact check")
+    check(#overlapsWith("onContactHit") == before, "MOD-028 no contact check")
     check(parked ~= nil, "test setup")
 end
 
-function tests.without_pair_collision_drives_into_vehicles()
+function tests.without_pair_collision_waits_behind_vehicles()
     setPairCollision = nil
     setup()
     local helper = makeADHelper("Helper", 0, 0)
     local parked = makeVehicle("Parked", 0, 10)
     world.hits.onProbeHit = { nodeOf(parked) }
-    check(runAD(1950, { helper })[helper] == true, "MOD-024 waits as usual while blocked for less than 2000 ms")
-    check(runAD(100, { helper })[helper] == false, "MOD-024 then drives on, into the game vehicle")
+    check(runAD(1950, { helper })[helper] == true, "MOD-028 waits as usual while blocked for less than 2000 ms")
+    check(runAD(5000, { helper })[helper] == true, "MOD-028 keeps waiting behind a game vehicle, however long")
+    check(not stateOf(helper).isPushing, "MOD-028 never starts driving through")
     check(next(NoAICollisions.pairGhosts) == nil and next(stateOf(helper).ghostedVehicles) == nil
         and world.masks[nodeOf(parked)] == CollisionFlag.VEHICLE + CollisionFlag.DEFAULT + CollisionFlag.TREE,
-        "MOD-024 the vehicle stays solid")
+        "MOD-028 the vehicle stays solid")
+end
+
+function tests.without_pair_collision_stops_for_vehicle_while_driving_through()
+    setPairCollision = nil
+    setup()
+    local helper = makeADHelper("Helper", 0, 0)
+    local car = makeTraffic(0, 10)
+    world.hits.onProbeHit = { car }
+    check(runAD(2100, { helper })[helper] == false, "MOD-028 drives through a traffic car in its path")
+    local parked = makeVehicle("Parked", 0, 14)
+    world.hits.onProbeHit = { car, nodeOf(parked) }
+    check(runAD(300, { helper })[helper] == true, "MOD-028 stops when a game vehicle shows up in its path")
+    check(runAD(5000, { helper })[helper] == true, "MOD-028 and keeps waiting behind it")
+    check(next(NoAICollisions.pairGhosts) == nil, "MOD-028 the vehicle stays solid")
 end
 
 function tests.log_names()
