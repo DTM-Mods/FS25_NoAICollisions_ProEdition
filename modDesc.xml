@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8" standalone="no" ?>
 <modDesc descVersion="116">
     <author>DTM Mods, PropaineX</author>
-    <version>1.5.0.7</version>
+    <version>1.5.0.8</version>
 
     <title>
         <en>No AI Collisions Pro Edition</en>
@@ -25,9 +25,8 @@ Never get stuck in AI traffic again!
 - With AutoDrive Overdrive, "Drive through obstructions (No AI Collisions)" in a vehicle's AutoDrive settings decides it per vehicle: set to No, that AutoDrive helper waits like normal AutoDrive.
 - Works for you and your helpers, in single player and multiplayer.
 
-Changelog 1.5.0.7:
-- Fixed: a helper stopped by a traffic car that vehicles already drive through no longer waits 2 seconds every time; it drives on at once.
-- Fixed: loading a savegame a second time no longer warns in the log that no helper could be hooked.]]></en>
+Changelog 1.5.0.8:
+- Fixed: with two AutoDrive vehicles going to the same destination, the second one no longer drives through the first while it stands there loading or unloading; it waits its turn.]]></en>
         <de><![CDATA[Beschreibung: Stillstehende KI-Verkehrsautos werden durchlässig, sodass du nie hinter ihnen feststeckst, und Helfer fahren nach 2 Sekunden durch das, was sie blockiert, statt ewig zu warten.
 Tastenkombinationen: keine, keine Einstellungen nötig - einfach die Mod aktivieren.
 GitHub: https://github.com/DTM-Mods/FS25_NoAICollisions_ProEdition
@@ -45,9 +44,8 @@ Nie wieder im KI-Verkehr steckenbleiben!
 - Mit AutoDrive Overdrive entscheidet "Durch Hindernisse fahren (No AI Collisions)" in den AutoDrive-Einstellungen eines Fahrzeugs für jedes Fahrzeug einzeln: Auf Nein wartet dieser AutoDrive-Helfer wie sonst bei AutoDrive.
 - Funktioniert für dich und deine Helfer, im Einzelspieler und im Mehrspieler.
 
-Changelog 1.5.0.7:
-- Behoben: Ein Helfer, der von einem Verkehrsauto aufgehalten wird, durch das Fahrzeuge ohnehin hindurchfahren, wartet nicht mehr jedes Mal 2 Sekunden, sondern fährt sofort weiter.
-- Behoben: Wird ein Spielstand ein zweites Mal geladen, warnt das Log nicht mehr, dass kein Helfer eingebunden werden konnte.]]></de>
+Changelog 1.5.0.8:
+- Behoben: Fahren zwei AutoDrive-Fahrzeuge zum selben Ziel, fährt das zweite nicht mehr durch das erste, während dieses dort be- oder entladen wird, sondern wartet, bis es an der Reihe ist.]]></de>
     </description>
 
     <iconFilename>icon_NoAICollisions.dds</iconFilename>

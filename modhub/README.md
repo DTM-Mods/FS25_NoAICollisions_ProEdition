@@ -11,7 +11,7 @@ What to enter in the GIANTS ModHub upload form for this mod. Each text box below
 | Title English | No AI Collisions Pro Edition |
 | Title German | Keine KI-Kollisionen Pro Edition |
 | Title French | Pas de collisions IA Pro Edition |
-| Version | `1` `5` `0` `7` |
+| Version | `1` `5` `0` `8` |
 | Author | DTM Mods, PropaineX |
 | Manufacturer | Lizard |
 | Category 1 | Gameplay |
