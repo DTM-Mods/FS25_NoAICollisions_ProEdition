@@ -40,7 +40,8 @@
 --     silo) is driven through after BLOCK_TIME.
 --     Two AutoDrive helpers driving to the same map pin always queue: the one
 --     further from the pin (along its route) waits for the other, even when
---     they touch or stand at an angle. The one ahead follows the rules above.
+--     they touch or stand at an angle, also while the other one stands at
+--     the pin loading or unloading. The one ahead follows the rules above.
 --       - world objects (trees, buildings, walls, static and dynamic objects
 --         such as bales) get their flags taken out of the collision mask of
 --         every shape and wheel of the helper, so it passes through all of
@@ -922,16 +923,29 @@ function NoAICollisions:isQueuedBehind(state, otherVehicle)
     return self:isInSameLane(state.rootVehicle, otherVehicle)
 end
 
--- The map pin an AutoDrive helper is driving to (the last point of its route,
--- also while it stands there unloading) and how far it still has to go along
--- the route. nil when it isn't driving an AutoDrive route.
+-- The map pin an AutoDrive helper is driving to (the last point of its route),
+-- how far it still has to go along the route, and whether it has arrived.
+-- AutoDrive drops the route on arrival, so while the helper stands at its pin
+-- loading or unloading the pin comes from AutoDrive's current destination.
+-- nil when it has no destination.
 local function getADDestination(vehicle)
     local ad = vehicle.ad
     if ad == nil or ad.stateModule == nil or ad.drivePathModule == nil or not ad.stateModule:isActive() then
         return nil
     end
     local wayPoints, index = ad.drivePathModule:getWayPoints()
-    local last = wayPoints ~= nil and wayPoints[#wayPoints] or nil
+    if wayPoints == nil then
+        if ad.drivePathModule.isTargetReached == nil or not ad.drivePathModule:isTargetReached()
+            or ad.stateModule.getCurrentDestination == nil then
+            return nil
+        end
+        local pin = ad.stateModule:getCurrentDestination()
+        if pin == nil or pin.id == nil then
+            return nil
+        end
+        return pin.id, 0, true
+    end
+    local last = wayPoints[#wayPoints]
     if last == nil or last.id == nil or last.x == nil or last.z == nil then
         return nil
     end
@@ -941,7 +955,7 @@ local function getADDestination(vehicle)
     end
     local current = index ~= nil and wayPoints[index] or nil
     if current == nil or current.x == nil or current.z == nil then
-        return last.id, MathUtil.vector2Length(last.x - x, last.z - z)
+        return last.id, MathUtil.vector2Length(last.x - x, last.z - z), false
     end
     local distance = MathUtil.vector2Length(current.x - x, current.z - z)
     for i = index, #wayPoints - 1 do
@@ -950,20 +964,24 @@ local function getADDestination(vehicle)
             distance = distance + MathUtil.vector2Length(b.x - a.x, b.z - a.z)
         end
     end
-    return last.id, distance
+    return last.id, distance, false
 end
 
 -- Both helpers are AutoDrive helpers driving to the same map pin and this one
--- is further from it, so it is behind in the line and waits its turn. Level
+-- is further from it, so it is behind in the line and waits its turn. One that
+-- has arrived is ahead of every one still on the way. Level
 -- ones are put in a fixed order so exactly one of them waits.
 function NoAICollisions:isBehindOnSameDestination(rootVehicle, otherVehicle)
-    local ownPin, ownDistance = getADDestination(rootVehicle)
+    local ownPin, ownDistance, ownArrived = getADDestination(rootVehicle)
     if ownPin == nil then
         return false
     end
-    local otherPin, otherDistance = getADDestination(otherVehicle)
+    local otherPin, otherDistance, otherArrived = getADDestination(otherVehicle)
     if otherPin ~= ownPin then
         return false
+    end
+    if ownArrived ~= otherArrived then
+        return otherArrived
     end
     if math.abs(ownDistance - otherDistance) > self.SAME_DESTINATION_TIE then
         return ownDistance > otherDistance

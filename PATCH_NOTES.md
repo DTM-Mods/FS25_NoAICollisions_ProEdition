@@ -1,5 +1,9 @@
 # No AI Collisions Pro Edition - Patch Notes
 
+## 1.5.0.8
+
+- Fixed: with two AutoDrive vehicles going to the same destination, the second one could drive through the first while it stood there loading or unloading. It now waits until the first one has moved on. (A vehicle whose AutoDrive has switched off is parked, and is still driven through.)
+
 ## 1.5.0.7
 
 - Fixed: a helper stopped by a traffic car that vehicles already drive through (one the mod never needs to change) waited 2 seconds again every time it was stopped. It now drives on at once.

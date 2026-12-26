@@ -29,5 +29,12 @@ an unload point, is left alone, and AutoDrive helpers going to the same map pin 
   order of the two vehicles makes exactly one of them wait.
 - **QUEUE-013** A helper already passing through a helper that is ahead of it on the way to the same pin stops and
   lets it go first.
-- **QUEUE-014** A helper without an AutoDrive route (AutoDrive not active, no route module, or a last waypoint
-  without id or position) has no destination and never queues by destination.
+- ~~**QUEUE-014**~~ Retired in 1.5.0.8, replaced by QUEUE-015 and QUEUE-016 (AutoDrive drops the route on arrival,
+  so a helper loading at its pin lost its place and the next one drove through it).
+- **QUEUE-015** A helper that has arrived at its map pin (AutoDrive reports the target as reached and has dropped the
+  route) and that AutoDrive still drives, for example while it loads or unloads there, keeps that pin as its
+  destination until it gets a new route. It is ahead of every helper still on the way to the pin, however close; when
+  both have arrived they count as level (QUEUE-012).
+- **QUEUE-016** A helper has no destination and never queues by destination when AutoDrive is not active, when it has
+  no route module, when its last waypoint has no id or position, or when it has no route and hasn't arrived at a map
+  pin (QUEUE-015). A vehicle whose AutoDrive switched off on arrival is a parked vehicle (QUEUE-001).

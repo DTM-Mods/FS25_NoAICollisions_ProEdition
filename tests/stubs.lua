@@ -173,6 +173,15 @@ function setRoute(vehicle, pinId, points, index)
     vehicle.ad.drivePathModule = { getWayPoints = function() return wayPoints, index end }
 end
 
+-- Arrived at map pin `pinId`: AutoDrive has dropped the route and keeps the map marker as the current destination
+function setArrived(vehicle, pinId, reached)
+    vehicle.ad.drivePathModule = {
+        getWayPoints = function() return nil, 0 end,
+        isTargetReached = function() return reached ~= false end,
+    }
+    vehicle.ad.stateModule.getCurrentDestination = function() return pinId ~= nil and { id = pinId } or nil end
+end
+
 -- AutoDrive's and Courseplay's classes, which the mod hooks. Their sensors report world.detected.
 world.detected = true
 ADCollisionDetectionModule = {
