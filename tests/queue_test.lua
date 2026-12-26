@@ -355,19 +355,59 @@ end
 function tests.no_route_no_destination()
     local a, b = sameDestination()
     a.ad.drivePathModule = nil
-    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-014 no route module: no destination")
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 no route module: no destination")
     setRoute(a, nil, { { 0, 5 }, { 0, 50 } }, 1)
-    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-014 a last waypoint without id: no destination")
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 a last waypoint without id: no destination")
     setRoute(a, 7, { { 0, 5 }, { 0, 50 } }, 1)
     a.ad.drivePathModule.getWayPoints()[2].x = nil
-    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-014 a last waypoint without position: no destination")
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 a last waypoint without position: no destination")
     setRoute(a, 7, { { 0, 5 }, { 0, 50 } }, 1)
     a.adActive = false
-    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-014 AutoDrive not active: no destination")
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 AutoDrive not active: no destination")
     a.adActive = true
     b.ad.drivePathModule = nil
-    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-014 the other has no route: no queue by destination")
-    check(runAD(3000, { a })[a] == false, "QUEUE-014 so the usual rules decide: crossing B is driven through")
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 the other has no route: no queue by destination")
+    check(runAD(3000, { a })[a] == false, "QUEUE-016 so the usual rules decide: crossing B is driven through")
+end
+
+function tests.arrived_helper_keeps_its_place()
+    local a, b = sameDestination()
+    setArrived(b, 7)
+    world.hits.onContactHit = hitsFor({ [a] = { nodeOf(b) } })    -- touching, too
+    check(runAD(5000, { a })[a] == true, "QUEUE-015 B loads at the pin, its route gone: A waits, crossing and touching")
+    check(#world.pairCalls == 0, "QUEUE-015 nothing passed through")
+    check(NoAICollisions:isBehindOnSameDestination(b, a) == false, "QUEUE-015 the one that arrived doesn't wait for it")
+    setRoute(b, 8, { { 0, 12 }, { 0, 50 } }, 1)
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-015 B has a new route: A no longer queues for it")
+end
+
+function tests.arrived_helper_is_ahead_however_close()
+    local a, b = sameDestination()
+    for _, pair in ipairs({ { a, b }, { b, a } }) do       -- both ways round, so the fixed order can't hide it
+        local onTheWay, arrived = pair[1], pair[2]
+        local x, _, z = getWorldTranslation(nodeOf(onTheWay))
+        setRoute(onTheWay, 7, { { x, z + 0.2 } }, 1)          -- 0.2 m to go: level by distance
+        setArrived(arrived, 7)
+        check(NoAICollisions:isBehindOnSameDestination(onTheWay, arrived) == true, "QUEUE-015 0.2 m to go still waits")
+        check(NoAICollisions:isBehindOnSameDestination(arrived, onTheWay) == false, "QUEUE-015 the arrived one is ahead")
+    end
+    setArrived(a, 7)
+    setArrived(b, 7)
+    check(NoAICollisions:isBehindOnSameDestination(a, b) ~= NoAICollisions:isBehindOnSameDestination(b, a),
+        "QUEUE-015 both arrived: level, one of them waits")
+end
+
+function tests.no_route_and_not_arrived()
+    local a, b = sameDestination()
+    setArrived(b, 7, false)
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 no route and not arrived: no destination")
+    setArrived(b, nil)
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-016 arrived somewhere that is no map pin: no destination")
+    setArrived(b, 9)
+    check(NoAICollisions:isBehindOnSameDestination(a, b) == false, "QUEUE-015 arrived at another pin: no queue")
+    setArrived(b, 7)
+    b.adActive = false
+    check(runAD(3000, { a })[a] == false, "QUEUE-016 AutoDrive switched off on arrival: parked, driven through")
 end
 
 return tests
